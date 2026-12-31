@@ -3,75 +3,618 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello File Download</title>
+  <title>Countdown to 2027</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    :root {
+      --bg-deep: #060914;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .glow-text {
+      text-shadow:
+        0 0 28px rgba(250, 204, 21, 0.35),
+        0 0 60px rgba(56, 189, 248, 0.25);
+    }
+    .digit-card {
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .gradient-year {
+      background: linear-gradient(135deg, #fef08a 0%, #facc15 35%, #fb7185 70%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.88) translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-pop {
+      animation: popIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .pulse-final {
+      animation: subtlePulse 0.9s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4">
-  <main class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-8 text-center">
-    <div class="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-      </svg>
-    </div>
+<body class="relative min-h-screen flex flex-col items-center justify-center select-none">
+  <!-- Interactive Particle & Fireworks Canvas -->
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 
-    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Download Text File</h1>
-    <p class="mt-2 text-sm text-slate-600">
-      Click the button below to download <span class="font-medium text-slate-800">hello.txt</span> containing the text <span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">Hello</span>.
-    </p>
+  <!-- Subtle Radial Mouse Spotlight -->
+  <div
+    id="spotlight"
+    class="fixed inset-0 pointer-events-none z-0 transition-opacity duration-300"
+    style="background: radial-gradient(520px circle at 50% 50%, rgba(56, 189, 248, 0.14), rgba(250, 204, 21, 0.06) 35%, transparent 70%);"
+    aria-hidden="true"
+  ></div>
 
-    <button
-      id="downloadBtn"
-      type="button"
-      class="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
-      </svg>
-      <span>Download hello.txt</span>
-    </button>
+  <!-- Main Content -->
+  <main class="relative z-10 w-full max-w-5xl px-4 sm:px-6 py-10 flex flex-col items-center text-center">
+    <!-- Countdown View -->
+    <section id="countdownView" class="w-full flex flex-col items-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold tracking-widest uppercase text-amber-200 mb-5 backdrop-blur-md">
+        <span class="h-2 w-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span>Countdown to Midnight</span>
+      </div>
 
-    <p id="statusMsg" class="mt-4 min-h-[1.25rem] text-xs font-medium text-emerald-700 opacity-0 transition-opacity duration-200" role="status" aria-live="polite">
-      Downloaded hello.txt
-    </p>
+      <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-none glow-text">
+        NEW YEAR <span class="gradient-year">2027</span>
+      </h1>
+
+      <p id="targetLabel" class="mt-3 text-sm sm:text-base font-medium text-slate-300">
+        January 1, 2027 · Local Time
+      </p>
+
+      <!-- Clock Grid -->
+      <div class="mt-8 sm:mt-12 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 w-full max-w-3xl">
+        <div class="digit-card rounded-2xl px-4 py-6 sm:py-8 flex flex-col items-center justify-center">
+          <span id="days" class="text-5xl sm:text-6xl md:text-7xl font-black tabular-nums tracking-tight text-white">00</span>
+          <span class="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Days</span>
+        </div>
+
+        <div class="digit-card rounded-2xl px-4 py-6 sm:py-8 flex flex-col items-center justify-center">
+          <span id="hours" class="text-5xl sm:text-6xl md:text-7xl font-black tabular-nums tracking-tight text-white">00</span>
+          <span class="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Hours</span>
+        </div>
+
+        <div class="digit-card rounded-2xl px-4 py-6 sm:py-8 flex flex-col items-center justify-center">
+          <span id="minutes" class="text-5xl sm:text-6xl md:text-7xl font-black tabular-nums tracking-tight text-white">00</span>
+          <span class="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Minutes</span>
+        </div>
+
+        <div class="digit-card rounded-2xl px-4 py-6 sm:py-8 flex flex-col items-center justify-center">
+          <span id="seconds" class="text-5xl sm:text-6xl md:text-7xl font-black tabular-nums tracking-tight text-amber-300">00</span>
+          <span class="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Seconds</span>
+        </div>
+      </div>
+
+      <p class="mt-8 text-xs sm:text-sm text-slate-400">
+        Move your mouse or swipe across the screen to ripple the stars
+      </p>
+    </section>
+
+    <!-- Celebration View (hidden until 0) -->
+    <section id="celebrationView" class="hidden w-full max-w-3xl flex-col items-center animate-pop">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-xs sm:text-sm font-bold tracking-widest uppercase text-amber-200 mb-6 backdrop-blur-md">
+        <span>✨ Welcome to the New Year ✨</span>
+      </div>
+
+      <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight leading-[1.05] glow-text">
+        HAPPY<br />
+        <span class="gradient-year">NEW YEAR 2027</span>
+      </h1>
+
+      <div class="mt-8 digit-card rounded-3xl px-6 sm:px-10 py-7 sm:py-9 max-w-2xl">
+        <p id="wishText" class="text-lg sm:text-2xl font-bold leading-relaxed text-white">
+          May 2027 bring you bold adventures, peaceful mornings, good health, and moments worth remembering.
+        </p>
+        <p class="mt-4 text-sm sm:text-base font-medium text-slate-300">
+          Here's to a fresh chapter—cheers to everything ahead of you!
+        </p>
+      </div>
+
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="burstBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm tracking-wide hover:bg-amber-300 active:scale-95 transition shadow-lg shadow-amber-500/20"
+        >
+          Launch Fireworks
+        </button>
+        <button
+          id="nextWishBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-semibold text-sm hover:bg-white/20 active:scale-95 transition backdrop-blur-md"
+        >
+          Another Wish
+        </button>
+      </div>
+    </section>
   </main>
 
+  <!-- Subtle Bottom Control Bar -->
+  <footer class="relative z-10 mt-auto pb-6 px-4 flex flex-wrap items-center justify-center gap-2.5">
+    <button
+      id="previewBtn"
+      type="button"
+      class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition backdrop-blur-md"
+    >
+      Preview 2027 Celebration
+    </button>
+    <button
+      id="resetBtn"
+      type="button"
+      class="hidden px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition backdrop-blur-md"
+    >
+      Back to Live Countdown
+    </button>
+    <button
+      id="soundBtn"
+      type="button"
+      class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition backdrop-blur-md"
+      aria-pressed="false"
+    >
+      Sound: Off
+    </button>
+  </footer>
+
   <script>
-    const downloadBtn = document.getElementById('downloadBtn');
-    const statusMsg = document.getElementById('statusMsg');
-    let hideTimer = null;
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    const spotlight = document.getElementById('spotlight');
 
-    downloadBtn.addEventListener('click', () => {
-      const content = 'Hello';
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
+    const countdownView = document.getElementById('countdownView');
+    const celebrationView = document.getElementById('celebrationView');
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const targetLabel = document.getElementById('targetLabel');
+    const wishText = document.getElementById('wishText');
 
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'hello.txt';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    const previewBtn = document.getElementById('previewBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const burstBtn = document.getElementById('burstBtn');
+    const nextWishBtn = document.getElementById('nextWishBtn');
+    const soundBtn = document.getElementById('soundBtn');
 
-      setTimeout(() => URL.revokeObjectURL(url), 100);
+    const wishes = [
+      'May 2027 bring you bold adventures, peaceful mornings, good health, and moments worth remembering.',
+      'Wishing you 365 days of growth, laughter, unexpected wins, and people who make life brighter.',
+      'May your biggest dreams take flight in 2027—stay curious, stay brave, and enjoy every step.',
+      'Here is to new memories, stronger friendships, calm minds, and exciting beginnings in 2027.',
+      'May this new year reward your hard work and surprise you with joy when you least expect it.'
+    ];
+    let wishIndex = 0;
 
-      statusMsg.textContent = 'Downloaded hello.txt';
-      statusMsg.classList.remove('opacity-0');
-      statusMsg.classList.add('opacity-100');
+    // Target: January 1, 2027 00:00:00 local time
+    const targetDate = new Date(2027, 0, 1, 0, 0, 0);
+    const tzName = (() => {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local Time';
+      } catch {
+        return 'Local Time';
+      }
+    })();
+    targetLabel.textContent = `January 1, 2027 · ${tzName}`;
 
-      if (hideTimer) clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => {
-        statusMsg.classList.remove('opacity-100');
-        statusMsg.classList.add('opacity-0');
-      }, 3000);
+    let isCelebrating = false;
+    let manualPreview = false;
+    let soundEnabled = false;
+    let audioCtx = null;
+    let fireworkInterval = null;
+    let countdownTimer = null;
+
+    // Audio helper (gentle chime on celebration)
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.14);
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + i * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.14 + 0.9);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.14);
+          osc.stop(audioCtx.currentTime + i * 0.14 + 0.95);
+        });
+      } catch {
+        // Ignore audio errors safely
+      }
+    }
+
+    function playPop() {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220 + Math.random() * 140, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.22);
+      } catch {
+        // Ignore audio errors
+      }
+    }
+
+    // Canvas Sizing & Particles
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const pointer = {
+      x: width * 0.5,
+      y: height * 0.5,
+      active: false,
+      radius: 150
+    };
+
+    const starPalette = ['#f8fafc', '#fde047', '#38bdf8', '#fb7185', '#c084fc'];
+    let stars = [];
+    let fireworks = [];
+    let trail = [];
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initStars();
+    }
+
+    function initStars() {
+      const count = Math.min(130, Math.max(55, Math.floor((width * height) / 11000)));
+      stars = Array.from({ length: count }, () => {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        return {
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          size: Math.random() * 2.2 + 0.8,
+          color: starPalette[Math.floor(Math.random() * starPalette.length)],
+          alpha: Math.random() * 0.65 + 0.35
+        };
+      });
+    }
+
+    function launchFirework(x, y) {
+      const fx = typeof x === 'number' ? x : width * (0.15 + Math.random() * 0.7);
+      const fy = typeof y === 'number' ? y : height * (0.16 + Math.random() * 0.42);
+      const huePalette = ['#fde047', '#facc15', '#fb7185', '#38bdf8', '#a78bfa', '#34d399', '#ffffff'];
+      const primary = huePalette[Math.floor(Math.random() * huePalette.length)];
+      const secondary = huePalette[Math.floor(Math.random() * huePalette.length)];
+      const count = 48 + Math.floor(Math.random() * 28);
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = 2 + Math.random() * 5.2;
+        fireworks.push({
+          x: fx,
+          y: fy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 2.8 + 1.2,
+          color: i % 2 === 0 ? primary : secondary,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.012,
+          gravity: 0.065
+        });
+      }
+      playPop();
+    }
+
+    function updatePointer(clientX, clientY) {
+      pointer.x = clientX;
+      pointer.y = clientY;
+      pointer.active = true;
+
+      spotlight.style.background =
+        `radial-gradient(560px circle at ${clientX}px ${clientY}px, rgba(56, 189, 248, 0.2), rgba(250, 204, 21, 0.09) 35%, transparent 72%)`;
+
+      trail.push({
+        x: clientX,
+        y: clientY,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: (Math.random() - 0.5) * 0.9 - 0.3,
+        size: Math.random() * 2.5 + 1.2,
+        alpha: 0.85,
+        color: Math.random() > 0.45 ? '#fde047' : '#38bdf8'
+      });
+      if (trail.length > 40) trail.shift();
+    }
+
+    window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
+    window.addEventListener('mouseleave', () => { pointer.active = false; });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => { pointer.active = false; });
+
+    window.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (isCelebrating) {
+        launchFirework(e.clientX, e.clientY);
+      }
     });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawFrame() {
+      ctx.fillStyle = isCelebrating ? 'rgba(6, 9, 20, 0.22)' : 'rgba(6, 9, 20, 0.38)';
+      ctx.fillRect(0, 0, width, height);
+
+      // Update and draw stars
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+
+        if (pointer.active) {
+          const dx = s.x - pointer.x;
+          const dy = s.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < pointer.radius && dist > 0.01) {
+            const force = (pointer.radius - dist) / pointer.radius;
+            s.vx += (dx / dist) * force * 0.38;
+            s.vy += (dy / dist) * force * 0.38;
+          }
+        }
+
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.985;
+        s.vy *= 0.985;
+
+        // Gentle drift keep-alive
+        if (Math.hypot(s.vx, s.vy) < 0.12) {
+          s.vx += (Math.random() - 0.5) * 0.04;
+          s.vy += (Math.random() - 0.5) * 0.04;
+        }
+
+        if (s.x < -10) s.x = width + 10;
+        if (s.x > width + 10) s.x = -10;
+        if (s.y < -10) s.y = height + 10;
+        if (s.y > height + 10) s.y = -10;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = s.alpha;
+        ctx.fill();
+      }
+
+      // Connect nearby stars & pointer constellation lines
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < stars.length; i++) {
+        const a = stars[i];
+        if (pointer.active) {
+          const dp = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+          if (dp < 155) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.strokeStyle = `rgba(250, 204, 21, ${(1 - dp / 155) * 0.32})`;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+        }
+        for (let j = i + 1; j < stars.length; j++) {
+          const b = stars[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 95) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(148, 163, 184, ${(1 - d / 95) * 0.14})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Cursor sparkle trail
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const t = trail[i];
+        t.x += t.vx;
+        t.y += t.vy;
+        t.alpha -= 0.035;
+        if (t.alpha <= 0) {
+          trail.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
+        ctx.fillStyle = t.color;
+        ctx.globalAlpha = t.alpha;
+        ctx.fill();
+      }
+
+      // Fireworks
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const f = fireworks[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy += f.gravity;
+        f.vx *= 0.985;
+        f.alpha -= f.decay;
+        if (f.alpha <= 0) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+        ctx.fillStyle = f.color;
+        ctx.globalAlpha = Math.max(0, f.alpha);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(drawFrame);
+    }
+
+    function pad(num) {
+      return String(Math.max(0, Math.floor(num))).padStart(2, '0');
+    }
+
+    function startCelebration() {
+      if (isCelebrating) return;
+      isCelebrating = true;
+      countdownView.classList.add('hidden');
+      celebrationView.classList.remove('hidden');
+      celebrationView.classList.add('flex');
+      previewBtn.classList.add('hidden');
+      if (targetDate.getTime() > Date.now()) {
+        resetBtn.classList.remove('hidden');
+      }
+
+      playChime();
+      launchFirework(width * 0.3, height * 0.32);
+      setTimeout(() => launchFirework(width * 0.7, height * 0.28), 260);
+      setTimeout(() => launchFirework(width * 0.5, height * 0.22), 520);
+
+      if (fireworkInterval) clearInterval(fireworkInterval);
+      fireworkInterval = setInterval(() => {
+        if (isCelebrating) launchFirework();
+      }, 1350);
+    }
+
+    function stopCelebration() {
+      isCelebrating = false;
+      manualPreview = false;
+      if (fireworkInterval) {
+        clearInterval(fireworkInterval);
+        fireworkInterval = null;
+      }
+      celebrationView.classList.add('hidden');
+      celebrationView.classList.remove('flex');
+      countdownView.classList.remove('hidden');
+      resetBtn.classList.add('hidden');
+      previewBtn.classList.remove('hidden');
+      updateCountdown();
+    }
+
+    function updateCountdown() {
+      if (manualPreview) return;
+      const now = Date.now();
+      const diff = targetDate.getTime() - now;
+
+      if (diff <= 0) {
+        daysEl.textContent = '00';
+        hoursEl.textContent = '00';
+        minutesEl.textContent = '00';
+        secondsEl.textContent = '00';
+        startCelebration();
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const d = Math.floor(totalSeconds / 86400);
+      const h = Math.floor((totalSeconds % 86400) / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+
+      daysEl.textContent = pad(d);
+      hoursEl.textContent = pad(h);
+      minutesEl.textContent = pad(m);
+      secondsEl.textContent = pad(s);
+
+      if (totalSeconds <= 10) {
+        secondsEl.classList.add('pulse-final');
+      } else {
+        secondsEl.classList.remove('pulse-final');
+      }
+    }
+
+    previewBtn.addEventListener('click', () => {
+      manualPreview = true;
+      startCelebration();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopCelebration();
+    });
+
+    burstBtn.addEventListener('click', () => {
+      launchFirework(width * (0.2 + Math.random() * 0.2), height * (0.2 + Math.random() * 0.25));
+      setTimeout(() => launchFirework(width * (0.6 + Math.random() * 0.2), height * (0.2 + Math.random() * 0.25)), 180);
+      setTimeout(() => launchFirework(width * 0.5, height * 0.24), 360);
+    });
+
+    nextWishBtn.addEventListener('click', () => {
+      wishIndex = (wishIndex + 1) % wishes.length;
+      wishText.textContent = wishes[wishIndex];
+      launchFirework();
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = `Sound: ${soundEnabled ? 'On' : 'Off'}`;
+      soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      if (soundEnabled) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        playChime();
+      }
+    });
+
+    // Boot
+    resizeCanvas();
+    updateCountdown();
+    countdownTimer = setInterval(updateCountdown, 250);
+    requestAnimationFrame(drawFrame);
   </script>
 </body>
 </html>
